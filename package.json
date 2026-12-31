@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Mostly toast.",
+  "description": "Who burnt the toast?",
   "engines": {
     "node": ">=24"
   },
