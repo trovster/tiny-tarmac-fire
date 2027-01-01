@@ -29,11 +29,11 @@ A small town, with a forest and a river to the east. Calls come in, and the next
 
 | Shift | When | What's up | Par |
 | --- | --- | --- | --- |
-| Bin Day | A golden morning | Bins and barbecues | 2:00 |
-| Campfires | A bright afternoon | The forest | 3:40 |
+| Bin Day | A golden morning | Bins and barbecues | 2:20 |
+| Campfires | A bright afternoon | The forest | 3:30 |
 | Up a Tree | A rainy dusk | Cats, and fires | 3:20 |
 | Bonfires | Night | Bonfires | 5:20 |
-| Christmas | A snowy night | Puddings, trees and chestnuts | 4:15 |
+| Christmas | A snowy night | Puddings, trees and chestnuts | 4:25 |
 
 Three stars a shift: put everything out, beat par, and spoil nothing, which means no hedge or tree alight and nothing on the bill. Cones, gnomes and lampposts go on the bill. Finishing a shift opens the next. Progress is kept in your browser.
 

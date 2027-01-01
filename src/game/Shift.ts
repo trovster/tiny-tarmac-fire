@@ -34,11 +34,11 @@ const cat = (at: Site, alt: Site): CallDef => ({ kind: 'cat', at, alt })
 
 /** par: the bot's time (s), with a little to spare, and checked by the tests. Beat it for the second star. */
 export const SHIFTS: ShiftDef[] = [
-  { id: 'bins', name: 'Bin Day', traffic: 2, seed: 3, tank: 60, par: 120, stages: [[fire('bin', 'chippy')], [fire('barbecue', 'vicarage'), fire('bin', 'bakery')], [fire('barbecue', 'dentist')]] },
-  { id: 'camp', name: 'Campfires', traffic: 3, seed: 5, tank: 100, par: 220, stages: [[fire('campfire', 'scouts')], [fire('campfire', 'beeches'), fire('bin', 'corner')], [fire('campfire', 'owls')]] },
+  { id: 'bins', name: 'Bin Day', traffic: 2, seed: 3, tank: 60, par: 140, stages: [[fire('bin', 'chippy')], [fire('barbecue', 'vicarage'), fire('bin', 'bakery')], [fire('barbecue', 'dentist')]] },
+  { id: 'camp', name: 'Campfires', traffic: 3, seed: 5, tank: 100, par: 210, stages: [[fire('campfire', 'scouts')], [fire('campfire', 'beeches'), fire('bin', 'corner')], [fire('campfire', 'owls')]] },
   { id: 'cats', name: 'Up a Tree', traffic: 4, seed: 7, tank: 70, par: 200, stages: [[cat('nan', 'clerk')], [fire('campfire', 'pines'), cat('baths', 'vicarage')], [cat('scouts', 'hollow'), fire('barbecue', 'dentist')]] },
   { id: 'bonfire', name: 'Bonfires', traffic: 5, seed: 9, tank: 100, par: 320, stages: [[fire('bonfire', 'chippy'), fire('campfire', 'beeches')], [fire('bonfire', 'hollow'), cat('corner', 'bakery')], [fire('bin', 'allotment'), fire('bonfire', 'badgers')]] },
-  { id: 'christmas', name: 'Christmas', traffic: 5, seed: 11, tank: 100, par: 255, stages: [[fire('pudding', 'nan'), fire('brazier', 'vicarage')], [fire('tree', 'dentist'), cat('scouts', 'ranger')], [fire('brazier', 'hollow'), fire('tree', 'pines')]] },
+  { id: 'christmas', name: 'Christmas', traffic: 5, seed: 11, tank: 100, par: 265, stages: [[fire('pudding', 'nan'), fire('brazier', 'vicarage')], [fire('tree', 'dentist'), cat('scouts', 'ranger')], [fire('brazier', 'hollow'), fire('tree', 'pines')]] },
 ]
 
 /** How far the hose reaches (m) from the nozzle on the cab, and how fast it pours (litres a second). */
