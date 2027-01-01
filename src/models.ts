@@ -1,4 +1,4 @@
-import { Group, Mesh, MeshBasicMaterial } from 'three'
+import { CircleGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three'
 import type { Object3D } from 'three'
 import { beacons, cat, nozzle } from './cargo'
 import { TUNING } from './game/Vehicle'
@@ -31,12 +31,24 @@ export function ladder(long: number) {
 }
 export function catMesh() { return solid(cat(new Batch(), {}, 1.7)) }
 
+/** Blue light from the roof, one fan each way, that turns while the siren is on. It lies just above the road and fades to nothing. */
+function beams() {
+  const g = new Group(), m = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })
+  for (const turn of [0, Math.PI]) {
+    const fan = new CircleGeometry(13, 14, turn - 0.6, 1.2).rotateX(-Math.PI / 2), n = fan.attributes.position.count
+    fan.setAttribute('color', new Float32BufferAttribute(Array.from({ length: n }, (_, i) => [0.16, 0.5, 1, i ? 0 : 0.95]).flat(), 4))
+    g.add(new Mesh(fan, m))
+  }
+  return g
+}
+
 /** The big red truck, as a fire engine: an open tank that shows its water, a ladder, and a hose on the roof. */
 export class Truck {
   readonly root = new Group()
   private body = new Group()
   private wheels: Object3D[] = []
   private beacons: Mesh
+  private beams = beams()
   private head: Mesh
   private tail: Mesh
   private water = new Group()
@@ -87,7 +99,8 @@ export class Truck {
       m.castShadow = true; pivot.add(m); pivot.position.set(s * TUNING.wheelX, 0, z); return pivot
     })
     chassis.position.y = lift; this.body.position.y = lift + RAISE
-    this.root.add(chassis, this.body, ...this.wheels)
+    this.beams.position.set(0, lift + 0.35, 2.1)
+    this.root.add(chassis, this.body, this.beams, ...this.wheels)
   }
   /** Headlamps on or off. */
   lights(on: boolean) { (this.head.material as MeshBasicMaterial).color.set(on ? 0xfff2cf : 0x8f8b80) }
@@ -124,5 +137,6 @@ export class Truck {
     })
     ;(this.tail.material as MeshBasicMaterial).color.set(v.reversing ? 0xffffff : v.braking ? 0xff4a3a : 0x7a1d1a)
     ;(this.beacons.material as MeshBasicMaterial).color.setScalar(siren ? (Math.floor(time * 6) % 2 ? 1.9 : 0.35) : 0.75)
+    this.beams.visible = siren; this.beams.rotation.y = time * 5
   }
 }

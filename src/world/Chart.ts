@@ -19,8 +19,9 @@ export function drawChart(canvas: HTMLCanvasElement, t: number, names: boolean, 
     c.font = `italic 900 ${t * 0.64}px Barlow, sans-serif`
     for (const s of STREETS) {
       const along = s.row !== undefined, mid = (s.from + s.to) / 2 + (along ? 0.5 : 0)
+      const down = HYDRANTS.some(h => h.col === s.col && Math.abs(h.row - mid - 2) < 3) ? -2 : 2 // clear of a hydrant's pin
       c.save()
-      c.translate(((along ? mid : s.col!) + 0.5) * t, ((along ? s.row! : mid + 2) + 0.5) * t); if (!along) c.rotate(-Math.PI / 2)
+      c.translate(((along ? mid : s.col!) + 0.5) * t, ((along ? s.row! : mid + down) + 0.5) * t); if (!along) c.rotate(-Math.PI / 2)
       const wide = c.measureText(s.name).width + 6
       c.fillStyle = '#fffaf0'; c.fillRect(-wide / 2, -t * 0.42, wide, t * 0.84)
       c.fillStyle = '#7a4a2a'; c.fillText(s.name, 0, t * 0.04)

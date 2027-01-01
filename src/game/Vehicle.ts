@@ -22,7 +22,7 @@ interface Load { mass: number; pitch: number; yaw: number; roll: number; spring:
 const EMPTY: Load = { mass: 1500, pitch: 7000, yaw: 8200, roll: 1500, spring: 17000, damping: 1300, rollCenter: 0.8, height: 2, sway: 2 }
 const FULL: Load = { mass: 2750, pitch: 11500, yaw: 13500, roll: 3100, spring: 24000, damping: 1700, rollCenter: 1, height: 2.4, sway: 2.4 }
 /** How much grip a full tank takes away, and how hard the water shoves for each unit it has slopped (m/s²). */
-const HEAVY = 0.17, SHOVE = 3.4
+const HEAVY = 0.22, SHOVE = 5
 
 export interface DriveInput { steer: number; throttle: number; brake: number; handbrake: number }
 export interface Wheel { surface: Surface; mount: Vector3; length: number; compression: number; grounded: boolean; point: Vector3; load: number; skid: number }
