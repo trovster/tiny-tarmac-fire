@@ -40,7 +40,7 @@ export class UI {
       <section class="title" aria-label="Title screen">
         <div class="lockup">${LOGO}</div>
         <div class="levels"></div>
-        <p class="keys"><span><kbd>← → ↑ ↓</kbd> or <kbd>WASD</kbd> Drive</span><span><kbd>Space</kbd> Spray</span><span><kbd>E</kbd> Siren</span><span><kbd>N</kbd> Map</span><span><kbd>H</kbd> Horn</span><span><kbd>R</kbd> Reset</span></p>
+        <p class="keys"><span><kbd>← → ↑ ↓</kbd> or <kbd>WASD</kbd> Drive</span><span><kbd>Space</kbd> Handbrake</span><span><kbd>H</kbd> Horn</span><span><kbd>L</kbd> Lights</span><span><kbd>R</kbd> Reset</span><span><kbd>E</kbd> Spray</span><span><kbd>F</kbd> Siren</span><span><kbd>M</kbd> Map</span></p>
       </section>
       <section class="hud" aria-label="Shift">
         <div class="card time"><b>0:00.0</b><span class="bill"></span></div>
@@ -56,7 +56,7 @@ export class UI {
       <div class="touch-controls">
         <div class="steer">${pad('left', 'Steer left', icons.left)}${pad('right', 'Steer right', icons.right)}</div>
         <div class="stick" aria-label="Thumbstick: push the way you want to go"><i></i></div>
-        <div class="pedals">${pad('brake', 'Brake and reverse', icons.down, 'Brake')}${pad('throttle', 'Drive', icons.up, 'Drive')}</div>
+        <div class="pedals">${pad('handbrake', 'Handbrake', icons.handbrake)}${pad('brake', 'Brake and reverse', icons.down, 'Brake')}${pad('throttle', 'Drive', icons.up, 'Drive')}</div>
         ${pad('spray', 'Spray water', icons.water, 'Spray')}
         ${pad('siren', 'Siren on or off', icons.siren, 'Siren')}
         ${pad('reset', 'Reset the truck', icons.reset)}

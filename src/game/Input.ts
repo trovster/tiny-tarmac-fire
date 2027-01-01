@@ -5,7 +5,7 @@ export type Control = 'left' | 'right' | 'throttle' | 'brake' | 'handbrake' | 's
 const KEYS: Record<string, Control> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   ArrowUp: 'throttle', KeyW: 'throttle', ArrowDown: 'brake', KeyS: 'brake',
-  Space: 'spray', ShiftLeft: 'handbrake', ShiftRight: 'handbrake', KeyE: 'siren', KeyH: 'horn', KeyR: 'reset', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyL: 'lights', KeyN: 'map', Tab: 'map',
+  Space: 'handbrake', KeyE: 'spray', Enter: 'spray', KeyF: 'siren', KeyH: 'horn', KeyR: 'reset', KeyP: 'pause', Escape: 'pause', KeyM: 'map', KeyL: 'lights', KeyN: 'mute', Tab: 'map',
 }
 
 /**
@@ -42,7 +42,8 @@ export class Input implements DriveInput {
       const c = KEYS[e.code]
       if (!c || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Space' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible')) return
       // Tab opens the map on the road; in the menus it is how a keyboard gets about.
-      if (e.code === 'Tab' && !/playing|chart/.test(document.body.dataset.screen ?? '')) return
+      const screen = document.body.dataset.screen ?? ''
+      if (e.code === 'Tab' && !/playing|chart/.test(screen) || e.code === 'Enter' && screen !== 'playing') return
       e.preventDefault()
       if (!e.repeat) this.press(c, 'key:' + e.code)
     }, options)
