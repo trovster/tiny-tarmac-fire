@@ -76,7 +76,7 @@ await run(`(async () => {
   game.bot = bot; game.mode = 'title'
   document.querySelector('.ui').hidden = true
   let now = performance.now(); performance.now = () => now; game.last = now
-  for (let i = 0; i < 30; i++) { now += 1000 / 60; game.frame() }
+  for (let i = 0; i < 66; i++) { now += 1000 / 60; game.frame() }
   game.view.update(v, v.position, 0, 0.17, true); game.draw()
 })()`)
 await sleep(450)
