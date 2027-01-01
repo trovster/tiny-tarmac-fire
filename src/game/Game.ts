@@ -232,9 +232,9 @@ export class Game {
   private brief() {
     const s = this.run, calls = s.open, touch = document.body.classList.contains('touch')
     const first = (id: string) => !this.told.has(id) && !!this.told.add(id)
-    const cat = calls.find(c => c.cat), hose = touch ? 'Hold Spray' : 'Hold E'
+    const cat = calls.find(c => c.cat), hose = touch ? 'Hold Spray' : 'Hold E to spray'
     if (cat && first('cat')) this.ui.toast('Cat up a tree. Stop in the ring and hold still. No siren: it hates it')
-    else if (s.index === 0 && first('hose')) this.ui.toast(`A bin’s alight. Drive near it. ${hose} to spray`)
+    else if (s.index === 0 && first('hose')) this.ui.toast(`A bin’s alight. Drive near it. ${hose}`)
     else if (s.def.id === 'camp' && first('siren')) this.ui.toast(`${touch ? 'The siren button' : 'F for the siren'}. Traffic pulls over. Somewhere`)
     else this.ui.toast(calls.length > 1 ? `${calls.length} calls: ${calls.map(c => c.name.toLowerCase()).join(' and ')}` : `${calls[0].name} ${calls[0].cat ? 'up a tree' : 'alight'}`)
   }
