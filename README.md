@@ -66,7 +66,7 @@ npm run build
 ```
 
 - `src/world/` is the county: the map (`County.ts`), routing, scenery, traffic and light.
-- `src/game/` is the rules (`Shift.ts`), the water on the back (`Tank.ts`), the truck, a bot that can finish every shift, and everything that joins them to the screen. `Shift` draws nothing, so the tests play whole shifts in Node.
+- `src/game/` is the rules (`Shift.ts`), the water on the back (`Tank.ts` for how it drives, `Pool.ts` for how it looks), the truck, a bot that can finish every shift, and everything that joins them to the screen. `Shift` draws nothing, so the tests play whole shifts in Node.
 - `src/Blazes.ts`, `src/models.ts` and `src/cargo.ts` are the fires, the cats, the people and the fire engine.
 - `tests/play.mjs` prints how the bot gets on: `node tests/play.mjs [shift]`.
 

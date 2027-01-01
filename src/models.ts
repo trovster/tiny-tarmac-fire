@@ -1,6 +1,7 @@
 import { CircleGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three'
 import type { Object3D } from 'three'
 import { beacons, cat, nozzle } from './cargo'
+import { Pool } from './game/Pool'
 import { TUNING } from './game/Vehicle'
 import type { Vehicle } from './game/Vehicle'
 import { Batch, shade } from './world/Shapes'
@@ -51,8 +52,7 @@ export class Truck {
   private beams = beams()
   private head: Mesh
   private tail: Mesh
-  private water = new Group()
-  private foam: Mesh
+  private water = new Pool(HALF, LONG)
   readonly nozzle = new Group()
   /** The ladder as it travels: gone while it is up a tree. */
   readonly stowed = ladder(5.4)
@@ -84,15 +84,11 @@ export class Truck {
     b.box(DARK, 1.3, 0.42, 0.08, { y: 0.88, z: 3.73 }).box(DARK, 2, RAISE, 6.6, { y: UNDER - RAISE, z: -0.2 }) // the frame, never taller than the bed's floor
     this.beacons = beacons(new Batch()).mesh(new MeshBasicMaterial({ vertexColors: true }), false)
     this.head = head.mesh(lamps.head.clone(), false); this.tail = tail.mesh(lamps.tail.clone(), false)
-    // The water: one slab that moves about inside the tank, and the white edge where it piles up.
-    const blue = new Batch().box(0xffffff, 1, 1, 1).mesh(new MeshBasicMaterial({ color: 0x2b86d9 }), false)
-    const shine = new Batch().box(0xffffff, 0.08, 0.02, 0.5, { x: -0.22, y: 1, z: 0.1 }).box(0xffffff, 0.06, 0.02, 0.28, { x: 0.18, y: 1, z: -0.22 }).mesh(new MeshBasicMaterial({ color: 0x9fd6f5 }), false)
-    this.water.add(blue, shine)
-    this.foam = new Batch().box(0xffffff, 1, 1, 1).mesh(new MeshBasicMaterial({ color: 0xe6f7ff }), false)
+    this.water.mesh.position.set(0, FLOOR + 0.01, MID)
     this.nozzle.add(solid(nozzle(new Batch()))); this.nozzle.position.set(0, NOZZLE.y, NOZZLE.z)
     // The ladder rides along the left-hand rim, clear of the water.
     this.stowed.position.set(HALF + 0.12, 2.05, -3.9)
-    this.body.add(solid(b), this.head, this.tail, this.beacons, this.water, this.foam, this.nozzle, this.stowed)
+    this.body.add(solid(b), this.head, this.tail, this.beacons, this.water.mesh, this.nozzle, this.stowed)
     const chassis = solid(base), g = wheel(WHEEL, 0.44, CREAM)
     this.wheels = [[-1, TUNING.rearAxle], [1, TUNING.rearAxle], [-1, TUNING.frontAxle], [1, TUNING.frontAxle]].map(([s, z]) => {
       const pivot = new Group(), m = new Mesh(g, paint)
@@ -112,24 +108,11 @@ export class Truck {
     const a = this.body.rotation.z, low = x - Math.sign(a) * 0.25 // the edge of the tyre that the bed comes down on
     return this.body.position.y + UNDER * Math.cos(a) + (low + UNDER * Math.sin(a)) * Math.tan(a) - WHEEL - 0.02
   }
-  /** Draws the water `level` full (0 to 1), slopped x to the left and z to the front. */
-  private pour(level: number, x: number, z: number, time: number) {
-    this.water.visible = level > 0.005
-    const lean = Math.min(1, Math.abs(x) * 1.8), dive = Math.min(1, Math.abs(z) * 1.8)
-    const wide = HALF * 2 * (0.45 + 0.55 * level) * (1 - 0.42 * lean), long = LONG * (0.14 + 0.83 * level) * (1 - 0.3 * dive)
-    const u = (HALF * 2 - wide) / 2 * Math.max(-1, Math.min(1, x * 3.5)), v = MID + (LONG - long) / 2 * Math.max(-1, Math.min(1, z * 3.5))
-    const high = 0.16 + level * 0.42 + Math.max(lean, dive) * 0.16
-    this.water.position.set(u, FLOOR - 0.02, v); this.water.scale.set(wide, high + Math.sin(time * 5) * 0.012, long)
-    // A white lip along whichever wall it is being thrown against.
-    this.foam.visible = this.water.visible && Math.max(lean, dive) > 0.3
-    if (lean > dive) { this.foam.position.set(u + Math.sign(x) * (wide / 2 - 0.09), FLOOR - 0.02 + high, v); this.foam.scale.set(0.18, 0.05, long) }
-    else { this.foam.position.set(u, FLOOR - 0.02 + high, v + Math.sign(z) * (long / 2 - 0.09)); this.foam.scale.set(wide, 0.05, 0.18) }
-  }
   update(v: Vehicle, alpha: number, dt: number, level: number, siren: boolean, time: number) {
     const { position, rotation } = v.interpolated(alpha)
     this.root.position.copy(position); this.root.quaternion.copy(rotation)
     this.body.rotation.z = v.roll - v.lean
-    this.pour(level, v.slop.x, v.slop.z, time)
+    this.water.update(level, v.velocity, v.rotation, dt)
     this.spin += v.signedSpeed * dt / WHEEL
     this.wheels.forEach((w, i) => {
       w.position.y = Math.min(v.wheels[i].mount.y - v.wheels[i].length + 0.09, this.ceiling(w.position.x))

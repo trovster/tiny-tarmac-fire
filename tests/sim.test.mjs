@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { modules } from './harness.mjs'
 
-const { server, result: [C, W, S, { Bot }, T, { Vehicle }, Store, { Traffic }, { Hose, thrown }] } = await modules(['world/County', 'world/World', 'game/Shift', 'game/Bot', 'game/Tank', 'game/Vehicle', 'game/Storage', 'world/Traffic', 'game/Hose'])
+const { server, result: [C, W, S, { Bot }, T, { Vehicle }, Store, { Traffic }, { Hose, thrown }, P] } = await modules(['world/County', 'world/World', 'game/Shift', 'game/Bot', 'game/Tank', 'game/Vehicle', 'game/Storage', 'world/Traffic', 'game/Hose', 'game/Pool'])
 after(() => server.close())
 const DT = 1 / 120, idle = { steer: 0, throttle: 0, brake: 0, handbrake: 0 }, hold = { ...idle, handbrake: 1 }
 /** A shift of these calls and nothing else, with nobody about. */
@@ -128,6 +128,24 @@ test('twist: a full tank takes longer to stop than an empty one, and slops about
   tank.step(DT, v); v.velocity.z = 8; tank.step(DT, v)
   for (let t = 0; t < 0.3; t += DT) tank.step(DT, v)
   assert(tank.z < -0.05, 'setting off, it goes to the back')
+})
+test('pool: it piles up at the back, runs to the front, and settles flat, with none of it lost', () => {
+  const v = new Vehicle(), pool = new P.Pool(1.14, 3.95), rows = pool.depth.length / 20, FRAME = 1 / 60
+  const end = front => { let sum = 0; for (let k = 0; k < 20 * 6; k++) sum += pool.depth[front ? k + 20 * (rows - 6) : k]; return sum / 120 }
+  const drive = (seconds, push) => {
+    for (let t = 0; t < seconds; t += FRAME) {
+      v.velocity.z += push * FRAME; pool.update(0.4, v.velocity, v.rotation, FRAME)
+      assert(Math.abs(pool.mean - 0.4 * P.DEEP) < 1e-3, `${pool.mean} deep`)
+      assert(pool.depth.every(d => d >= -1e-5 && d <= P.BRIM + 1e-4), 'over the top, or less than nothing')
+    }
+  }
+  v.reset(100, 100, 0); drive(0.6, 6)
+  assert(end(false) > end(true) * 1.5, `setting off: ${end(false)} at the back, ${end(true)} at the front`)
+  drive(0.8, -9)
+  assert(end(true) > end(false) * 1.5, `braking: ${end(true)} at the front, ${end(false)} at the back`)
+  v.velocity.set(0, 0, 0); drive(12, 0)
+  assert(Math.max(...pool.depth) - Math.min(...pool.depth) < 0.03, 'still going')
+  pool.update(0, v.velocity, v.rotation, FRAME); assert(pool.mean < 1e-6)
 })
 test('twist: a full tank runs wider in the same bend', () => {
   const turn = level => {
