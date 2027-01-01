@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { modules } from './harness.mjs'
 
-const { server, result: [C, W, S, { Bot }, T, { Vehicle }, Store, { Traffic }] } = await modules(['world/County', 'world/World', 'game/Shift', 'game/Bot', 'game/Tank', 'game/Vehicle', 'game/Storage', 'world/Traffic'])
+const { server, result: [C, W, S, { Bot }, T, { Vehicle }, Store, { Traffic }, { Hose, thrown }] } = await modules(['world/County', 'world/World', 'game/Shift', 'game/Bot', 'game/Tank', 'game/Vehicle', 'game/Storage', 'world/Traffic', 'game/Hose'])
 after(() => server.close())
 const DT = 1 / 120, idle = { steer: 0, throttle: 0, brake: 0, handbrake: 0 }, hold = { ...idle, handbrake: 1 }
 /** A shift of these calls and nothing else, with nobody about. */
@@ -179,4 +179,18 @@ for (const def of S.SHIFTS) test(`bot: ${def.name}, inside par with nothing spoi
   assert(s.done && !s.failed, s.failed || 'unfinished')
   assert(s.unspoilt, `spoiled ${s.spoiled}, owed ${s.owed}`)
   assert(s.time <= def.par, `${s.time.toFixed(1)}s over ${def.par}`)
+})
+
+test('hose: the water lands where it is pointed, and the last of it falls when it is turned off', () => {
+  const from = { x: 3, y: 4, z: -2 }
+  for (const to of [{ x: 12, y: 1.6, z: 6 }, { x: 3, y: 0.1, z: -3 }, { x: -10, y: 0.1, z: 2 }]) {
+    const v = thrown(from, to), at = { x: from.x + v.x * v.time, z: from.z + v.z * v.time }
+    assert(far(at, to) < 1e-9 && Math.abs(from.y + v.y * v.time - 21 * v.time ** 2 / 2 - to.y) < 1e-9)
+  }
+  const hose = new Hose(), to = { x: 15, y: 0.1, z: -2 }
+  for (let t = 0; t < 3; t += 1 / 60) hose.update(from, to, true, true, 1 / 60)
+  assert(hose.flying && far(hose.aim, to) < 0.01)
+  hose.update(from, to, true, true, 0.5) // a slow frame
+  for (let t = 0; t < 1.2; t += 1 / 60) hose.update(from, to, false, true, 1 / 60)
+  assert(!hose.flying)
 })

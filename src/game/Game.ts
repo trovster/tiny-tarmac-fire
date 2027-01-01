@@ -1,4 +1,4 @@
-import { Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Scene, SphereGeometry, Vector3, WebGLRenderer } from 'three'
+import { Group, Mesh, MeshBasicMaterial, Scene, Vector3, WebGLRenderer } from 'three'
 import { CallView, TREE_TOP } from '../Blazes'
 import { Haptics } from '../Haptics'
 import { catMesh, ladder, Truck } from '../models'
@@ -11,6 +11,7 @@ import { billed, UI, unlocked } from '../ui/UI'
 import { Bot } from './Bot'
 import { Overhead } from './Camera'
 import { headlights, Puffs, SkidMarks } from './Effects'
+import { Hose } from './Hose'
 import { Input } from './Input'
 import { MOODS } from './Mood'
 import { HYDRANT_BAYS, nextTo, REACH, RING, Call, SHIFTS, Shift } from './Shift'
@@ -19,7 +20,7 @@ import { Sound } from './Sound'
 import { loadBest, loadMuted, saveBest, saveMuted } from './Storage'
 import { FULL } from './Tank'
 
-const STEP = 1 / 120, WHITE = 0xfff6e4, YELLOW = 0xffbe3d, INK = 0x24262c, DUST = 0xd8cdb8, RED = 0xdf3b30, BLUE = 0x4fb4ff, SPRAY = 0xbfe6ff
+const STEP = 1 / 120, WHITE = 0xfff6e4, YELLOW = 0xffbe3d, INK = 0x24262c, DUST = 0xd8cdb8, RED = 0xdf3b30, BLUE = 0x4fb4ff, SPRAY = 0xbfe6ff, STEAM = 0xeaf0f2
 /** Milliseconds on, off, on… for a phone that can be felt. */
 const FEEL = { hose: [30, 45], fill: [20, 60], bump: [90, 40, 60, 40], crash: [300, 50, 140, 60, 90, 70, 50], happy: [40, 60, 40, 60, 120, 40], glum: [200, 100] }
 const PRAISE = ['“Mostly toast.” High praise.', '“That was tea, that was.”', '“I can still eat some of that.”', '“Lovely. Mostly toast.”']
@@ -33,26 +34,6 @@ function ring(radius: number, colour: number) {
     g.poly(tint, [r(a, radius - 0.42 - grow), r(b, radius - 0.42 - grow), r(b, radius + grow), r(a, radius + grow)], { y })
   }
   return new Mesh(g.geometry(), new MeshBasicMaterial({ vertexColors: true }))
-}
-
-const v3 = new Vector3(), ONE = new Vector3(1, 1, 1), FLAT = new Quaternion(), m4 = new Matrix4()
-const DROPS = 70
-
-/** The jet: a string of drops in an arc from the nozzle to where it lands. */
-class Jet {
-  readonly mesh = new InstancedMesh(new SphereGeometry(1, 6, 4), new MeshBasicMaterial({ color: SPRAY }), DROPS)
-  constructor() { this.mesh.frustumCulled = false; this.mesh.count = 0 }
-  update(from: Vector3, x: number, z: number, y: number, time: number, on: boolean) {
-    this.mesh.count = on ? DROPS : 0
-    if (!on) return
-    const high = 1.5 + Math.hypot(x - from.x, z - from.z) * 0.16
-    for (let i = 0; i < DROPS; i++) {
-      const t = (i / DROPS + time * 1.9) % 1, spread = t * 0.55
-      v3.set(from.x + (x - from.x) * t + Math.sin(i * 7.3) * spread, from.y + (y - from.y) * t + Math.sin(Math.PI * t) * high + Math.cos(i * 3.1) * spread * 0.5, from.z + (z - from.z) * t + Math.cos(i * 5.7) * spread)
-      this.mesh.setMatrixAt(i, m4.compose(v3, FLAT, ONE.clone().multiplyScalar(0.16 + t * 0.2)))
-    }
-    this.mesh.instanceMatrix.needsUpdate = true
-  }
 }
 
 /** The arrow round the truck, the marker over where to go, the rings to stop in and how far the hose will reach. */
@@ -124,7 +105,7 @@ export class Game {
   private pointers = new Pointers()
   private skids = new SkidMarks()
   private puffs = new Puffs()
-  private jet = new Jet()
+  private hose = new Hose()
   private cats: ReturnType<typeof catMesh>[] = []
   private rescue = ladder(1)
   /** One for each call of the shift, in order. */
@@ -151,7 +132,7 @@ export class Game {
     this.canvas = canvas
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
     this.light = new Light(this.scene, this.renderer)
-    this.scene.add(this.truck.root, this.pointers.root, this.beams, this.skids.mesh, this.puffs.mesh, this.jet.mesh, this.rescue)
+    this.scene.add(this.truck.root, this.pointers.root, this.beams, this.skids.mesh, this.puffs.mesh, this.hose.root, this.rescue)
     const { signal } = this.controller
     this.ui = new UI(parent, this.input, {
       start: i => this.start(i), resume: () => this.pause(), restart: () => this.start(this.index), menu: () => this.title(), pause: () => this.pause(), mute: () => this.mute(), preview: i => this.mood(SHIFTS[i].id),
@@ -209,7 +190,7 @@ export class Game {
     })
     for (const c of this.cats) c.removeFromParent(); this.cats = []
     this.scene.add(this.scenery.root, ...this.views.map(v => v.root))
-    this.skids.clear(); this.ui.fresh(); this.told.clear()
+    this.skids.clear(); this.hose.clear(); this.ui.fresh(); this.told.clear()
     this.accumulator = 0; this.ending = 0; this.last = performance.now()
     this.input.clear(); this.haptics.stop()
     this.mood(run.def.id)
@@ -251,10 +232,10 @@ export class Game {
   private brief() {
     const s = this.run, calls = s.open, touch = document.body.classList.contains('touch')
     const first = (id: string) => !this.told.has(id) && !!this.told.add(id)
-    const cat = calls.find(c => c.cat), hose = touch ? 'Hold Spray' : 'Hold Space'
+    const cat = calls.find(c => c.cat), hose = touch ? 'Hold Spray' : 'Hold E'
     if (cat && first('cat')) this.ui.toast('Cat up a tree. Stop in the ring and hold still. No siren: it hates it')
     else if (s.index === 0 && first('hose')) this.ui.toast(`A bin’s alight. Drive near it. ${hose} to spray`)
-    else if (s.def.id === 'camp' && first('siren')) this.ui.toast(`${touch ? 'The siren button' : 'E for the siren'}. Traffic pulls over. Somewhere`)
+    else if (s.def.id === 'camp' && first('siren')) this.ui.toast(`${touch ? 'The siren button' : 'F for the siren'}. Traffic pulls over. Somewhere`)
     else this.ui.toast(calls.length > 1 ? `${calls.length} calls: ${calls.map(c => c.name.toLowerCase()).join(' and ')}` : `${calls[0].name} ${calls[0].cat ? 'up a tree' : 'alight'}`)
   }
   /** Gives the last thing that was said time to be read before the next. */
@@ -321,11 +302,12 @@ export class Game {
     const at = this.truck.root.position
     this.truck.update(v, this.accumulator / STEP, dt, s.tank.level / FULL, s.siren, this.time)
     // The hose turns to where it is pointing.
-    this.truck.nozzle.rotation.y = Math.atan2(s.aim.x - s.nozzle.x, s.aim.z - s.nozzle.z) - v.yaw
+    this.truck.nozzle.rotation.y = Math.atan2(this.hose.aim.x - s.nozzle.x, this.hose.aim.z - s.nozzle.z) - v.yaw
     this.truck.root.updateMatrixWorld()
-    const from = this.truck.nozzle.getWorldPosition(new Vector3())
-    this.jet.update(from, s.aim.x, s.aim.z, s.target ? 1.6 : 0.2, this.time, s.spraying)
-    if (s.spraying && Math.random() < dt * 30) this.puffs.add(s.aim.x + (Math.random() - 0.5) * 2, s.target ? 1.6 : 0.3, s.aim.z + (Math.random() - 0.5) * 2, SPRAY, 0.2 + Math.random() * 0.2, 0.4, 0, 1.2, 0)
+    const from = this.truck.nozzle.localToWorld(new Vector3(0, 1, 1.8))
+    this.hose.update(from, { ...s.aim, y: s.target ? 1.6 : 0.1 }, s.spraying, !s.target, dt)
+    // Water on a fire goes up as steam.
+    if (s.spraying && s.target && Math.random() < dt * 16) this.puffs.add(s.aim.x + (Math.random() - 0.5) * 1.6, 1.8, s.aim.z + (Math.random() - 0.5) * 1.6, STEAM, 0.45 + Math.random() * 0.5, 0.9, 0, 2.4, 0)
     this.beams.position.set(at.x, 0, at.z); this.beams.rotation.y = v.yaw
     this.scenery!.update(dt, this.view.focus, this.view.reach)
     for (const view of this.views) view.update(dt, this.time, this.puffs, !!view.call && Math.hypot(view.call.x - this.view.focus.x, view.call.z - this.view.focus.z) < this.view.reach + 20)
