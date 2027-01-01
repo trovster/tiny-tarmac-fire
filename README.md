@@ -46,11 +46,11 @@ Three stars a shift: put everything out, beat par, and spoil nothing, which mean
 | Spray | E or Enter | Spray button |
 | Siren on and off | F | Siren button |
 | Handbrake | Space | Hand button |
-| Map | M or Tab | Map button |
+| Map | N or Tab | Map button |
 | Horn | H | Tap the road |
 | Headlamps | L | |
 | Back on the road | R | Reset button |
-| Pause, sound | P or Escape, N | Buttons at the top |
+| Pause, sound | P or Escape, M | Buttons at the top |
 
 `?shift=1` to `?shift=5` starts a shift straight away, `?unlock` opens them all, and `?touch=1` shows the touch controls on a desktop.
 
