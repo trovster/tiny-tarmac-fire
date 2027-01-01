@@ -2,7 +2,7 @@
 
 # Tiny Tarmac: Where’s the Fire?
 
-> **Mostly toast.**
+> **Who burnt the toast?**
 
 [![Play Tiny Tarmac: Where’s the Fire?](play-the-game.svg)](https://tiny-tarmac-fire.games.trovster.com)
 <br>

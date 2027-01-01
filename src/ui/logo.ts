@@ -33,5 +33,5 @@ export const LOGO = `<svg class="logo-art" viewBox="0 -20 1000 620" role="img" a
     <g transform="translate(562 26)">${truck(LOAD)}</g>
     <path fill="#ffbe3d" stroke="#26272d" stroke-width="10" stroke-linejoin="round" d="M104 416h800l-14 100H90z"/>
     <text x="494" y="497" text-anchor="middle" ${FONT} font-size="88" fill="#26272d" textLength="640" lengthAdjust="spacingAndGlyphs">WHERE’S THE FIRE?</text>
-    ${outlined(`<text x="494" y="578" text-anchor="middle" ${FONT} font-size="44" fill="#fff6e4" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Mostly toast.</text>`)}
+    ${outlined(`<text x="494" y="578" text-anchor="middle" ${FONT} font-size="44" fill="#fff6e4" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Who burnt the toast?</text>`)}
   </g></svg>`

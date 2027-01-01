@@ -1,6 +1,6 @@
 # Tiny Tarmac: Where’s the Fire? artwork
 
-The tagline is **Mostly toast.** and the brand background is `#26272d` (the page, splash, theme colour and icons).
+The tagline is **Who burnt the toast?** and the brand background is `#26272d` (the page, splash, theme colour and icons).
 
 Everything below is generated from the game's own code:
 
